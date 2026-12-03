@@ -25,6 +25,7 @@ import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import Loader from "../../components/Loader";
 import ModernSelect from "../../components/ModernSelect";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function AllLectures() {
   const { colors } = useTheme();
@@ -254,9 +255,9 @@ function AllLectures() {
                   }
                   className="relative cursor-pointer h-44 overflow-hidden bg-gray-100 group"
                 >
-                  {lecture.thumbnail?.url ? (
+                  {getMediaUrl(lecture.thumbnail) ? (
                     <img
-                      src={lecture.thumbnail.url}
+                      src={getMediaUrl(lecture.thumbnail)}
                       alt={lecture.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -371,9 +372,9 @@ function AllLectures() {
                 style={cardStyle}
               >
                 <div className="w-16 h-10 rounded border overflow-hidden shrink-0">
-                  {lecture.thumbnail?.url ? (
+                  {getMediaUrl(lecture.thumbnail) ? (
                     <img
-                      src={lecture.thumbnail.url}
+                      src={getMediaUrl(lecture.thumbnail)}
                       className="w-full h-full object-cover"
                     />
                   ) : (

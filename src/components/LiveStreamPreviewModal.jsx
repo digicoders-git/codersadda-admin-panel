@@ -37,8 +37,9 @@ const LiveStreamPreviewModal = ({
   const [retryKey, setRetryKey] = useState(0);
 
   const streamName = classData?.streamName || "";
-  const hlsUrl = streamName ? `https://live.codersadda.com/live/${streamName}.m3u8` : "";
-  const rtmpServer = "rtmp://live.codersadda.com/live";
+  const hlsBase = (import.meta.env.VITE_LIVE_HLS_BASE || "https://live.codersadda.com/live").replace(/\/+$/, "");
+  const hlsUrl = streamName ? `${hlsBase}/${streamName}.m3u8` : "";
+  const rtmpServer = import.meta.env.VITE_LIVE_RTMP_URL || "rtmp://live.codersadda.com/live";
 
   useEffect(() => {
     if (classData?.status) {

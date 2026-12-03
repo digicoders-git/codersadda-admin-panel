@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "react-toastify";
 import Loader from "../../components/Loader";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function ViewInstructor() {
   const { colors } = useTheme();
@@ -146,14 +147,9 @@ function ViewInstructor() {
               >
                 {(instructor.profilePicture?.url || instructor.profilePicture?.localUrl) && (
                   <img
-                    src={instructor.profilePicture.url || instructor.profilePicture.localUrl}
+                    src={getMediaUrl(instructor.profilePicture)}
                     alt={instructor.fullName}
                     className="w-full h-full object-cover"
-                    onError={(e) => {
-                      if (instructor.profilePicture?.localUrl && e.target.src !== instructor.profilePicture.localUrl) {
-                        e.target.src = instructor.profilePicture.localUrl;
-                      }
-                    }}
                   />
                 )}
 
@@ -300,11 +296,7 @@ function ViewInstructor() {
                         style={{ borderColor: colors.accent + "20" }}
                       >
                         <img
-                          src={
-                            course.thumbnail?.url ||
-                            course.thumbnail ||
-                            course.image
-                          }
+                          src={getMediaUrl(course.thumbnail || course.image)}
                           alt=""
                           className="w-full h-full object-cover"
                         />

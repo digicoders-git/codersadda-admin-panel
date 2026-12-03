@@ -23,6 +23,7 @@ import Swal from "sweetalert2";
 import Loader from "../../components/Loader";
 import Toggle from "../../components/ui/Toggle";
 import CertificatePreviewCanvas from "../../components/CertificatePreviewCanvas";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 export default function ManageCertificates() {
   const { colors } = useTheme();
@@ -267,9 +268,9 @@ export default function ManageCertificates() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-8 rounded overflow-hidden border shadow-sm shrink-0">
-                          {template.course?.thumbnail?.url ? (
+                          {getMediaUrl(template.course?.thumbnail) ? (
                             <img
-                              src={template.course.thumbnail.url}
+                              src={getMediaUrl(template.course.thumbnail)}
                               alt=""
                               className="w-full h-full object-cover"
                             />

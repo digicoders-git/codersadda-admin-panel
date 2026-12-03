@@ -22,6 +22,7 @@ import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import Toggle from "../../components/ui/Toggle";
 import Loader from "../../components/Loader";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function Shorts() {
   const { colors } = useTheme();
@@ -168,7 +169,7 @@ function Shorts() {
                 className="relative aspect-[9/16] bg-black flex items-center justify-center overflow-hidden group cursor-pointer"
               >
                 <video
-                  src={short.video?.url?.replace("coders-adda-backend.onrender.com", "api.codersadda.com")}
+                  src={getMediaUrl(short.video)}
                   preload="metadata"
                   muted
                   playsInline

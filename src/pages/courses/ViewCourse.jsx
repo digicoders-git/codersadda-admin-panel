@@ -194,7 +194,7 @@ function ViewCourse() {
     // In the new system, SRS triggers LIVE_HIDDEN automatically.
     // Admin uses "Show on App" to make it visible.
     // Here we replicate that: show OBS credentials from the existing session.
-    const rtmpServer = `rtmp://live.codersadda.com/live`;
+    const rtmpServer = import.meta.env.VITE_LIVE_RTMP_URL || `rtmp://live.codersadda.com/live`;
     const obsKey = session.streamName ? `${session.streamName}?secret=${session.streamName}` : "—";
     Swal.fire({
       title: "🎥 OBS Stream Credentials",
@@ -907,13 +907,9 @@ function ViewCourse() {
                         backgroundColor: colors.background,
                       }}
                     >
-                      {course.thumbnail ? (
+                      {getMediaUrl(course.thumbnail) ? (
                         <img
-                          src={
-                            typeof course.thumbnail === "string"
-                              ? course.thumbnail
-                              : course.thumbnail.url
-                          }
+                          src={getMediaUrl(course.thumbnail)}
                           alt="Thumbnail"
                           className="w-full h-full object-cover"
                         />
@@ -932,13 +928,9 @@ function ViewCourse() {
                       className="h-44 rounded-lg border border-dashed flex items-center justify-center relative overflow-hidden bg-black"
                       style={{ borderColor: colors.accent + "30" }}
                     >
-                      {course.promoVideo ? (
+                      {getMediaUrl(course.promoVideo) ? (
                         <video
-                          src={
-                            typeof course.promoVideo === "string"
-                              ? course.promoVideo
-                              : course.promoVideo.url
-                          }
+                          src={getMediaUrl(course.promoVideo)}
                           controls
                           className="w-full h-full object-cover"
                         />

@@ -7,7 +7,7 @@ import Loader from "../../components/Loader";
 import { toast } from "react-toastify";
 import ModernSelect from "../../components/ModernSelect";
 
-const API_URL = import.meta.env.VITE_API_BASE_URL || 'https://coders-adda-backend.onrender.com';
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3900';
 
 function ViewApplication() {
   const { id } = useParams();

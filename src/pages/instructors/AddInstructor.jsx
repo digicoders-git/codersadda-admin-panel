@@ -24,6 +24,7 @@ import { toast } from "react-toastify";
 import Loader from "../../components/Loader";
 import Cropper from "react-easy-crop";
 import getCroppedImg from "../../utils/cropImage";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function AddInstructor() {
   const { colors } = useTheme();
@@ -73,8 +74,8 @@ function AddInstructor() {
                 : today,
               profilePicture: null,
             });
-            if (data.profilePicture?.url) {
-              setImagePreview(data.profilePicture.url);
+            if (data.profilePicture?.url || data.profilePicture?.localUrl) {
+              setImagePreview(getMediaUrl(data.profilePicture));
             }
 
 

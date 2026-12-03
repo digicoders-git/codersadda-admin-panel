@@ -15,7 +15,7 @@ const CertificatePreviewCanvas = ({
     const ctx = canvas.getContext("2d");
     const img = new Image();
     img.crossOrigin = "anonymous";
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || "https://coders-adda-backend.onrender.com";
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3900";
     let imageSrc = template.certificateImage || "";
     if (imageSrc.includes("/uploads/")) {
       const relativePath = imageSrc.substring(imageSrc.indexOf("/uploads/"));

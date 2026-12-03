@@ -21,6 +21,7 @@ import Swal from "sweetalert2";
 import Toggle from "../../components/ui/Toggle";
 import Loader from "../../components/Loader";
 import ModernSelect from "../../components/ModernSelect";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function Instructors() {
   const { colors } = useTheme();
@@ -235,16 +236,11 @@ function Instructors() {
                             borderColor: colors.accent + "20",
                           }}
                         >
-                          {ins.profilePicture?.url && (
+                          {(ins.profilePicture?.url || ins.profilePicture?.localUrl) && (
                             <img
-                              src={ins.profilePicture?.url || ins.profilePicture?.localUrl}
+                              src={getMediaUrl(ins.profilePicture)}
                               alt={ins.fullName}
                               className="w-full h-full object-cover"
-                              onError={(e) => {
-                                if (ins.profilePicture?.localUrl && e.target.src !== ins.profilePicture.localUrl) {
-                                  e.target.src = ins.profilePicture.localUrl;
-                                }
-                              }}
                             />
                           )}
                         </div>

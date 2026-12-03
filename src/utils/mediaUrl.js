@@ -1,5 +1,6 @@
 /**
- * Resolves media URLs (images, videos, thumbnails) to full accessible URLs.
+ * Resolves media URLs (images, videos, thumbnails) to full accessible URLs
+ * based on VITE_API_BASE_URL in .env.
  */
 export const getMediaUrl = (url) => {
   if (!url) return "";
@@ -8,33 +9,30 @@ export const getMediaUrl = (url) => {
   }
   if (typeof url !== "string") return "";
 
-  let trimmed = url.trim();
+  const trimmed = url.trim();
   if (!trimmed) return "";
 
-  // Fix old or dev hostnames
-  if (
-    trimmed.includes("localhost") ||
-    trimmed.includes("127.0.0.1") ||
-    trimmed.includes("onrender.com")
-  ) {
-    trimmed = trimmed.replace(
-      /https?:\/\/[^\/]+/,
-      "https://api.codersadda.com"
-    );
+  // Preserve browser-local previews and data URIs
+  if (trimmed.startsWith("blob:") || trimmed.startsWith("data:")) {
+    return trimmed;
   }
 
-  // Ensure HTTPS for api.codersadda.com
-  if (trimmed.startsWith("http://api.codersadda.com")) {
-    trimmed = trimmed.replace("http://", "https://");
+  const baseUrl = (
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:3900"
+  ).replace(/\/+$/, "");
+
+  // Route any /uploads/ path through the active backend URL from .env
+  if (trimmed.includes("/uploads/")) {
+    const relativePath = trimmed.substring(trimmed.indexOf("/uploads/"));
+    return `${baseUrl}${relativePath}`;
   }
 
-  // Already a full external URL
+  // Already a full external URL (e.g., Cloudinary, YouTube, Unsplash)
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
     return trimmed;
   }
 
-  // Relative path (e.g. /uploads/courses/thumbnails/...)
-  const baseUrl = "https://api.codersadda.com";
+  // Relative path (e.g. courses/thumbnails/...)
   return trimmed.startsWith("/") ? `${baseUrl}${trimmed}` : `${baseUrl}/${trimmed}`;
 };
 

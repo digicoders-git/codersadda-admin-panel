@@ -29,6 +29,7 @@ import Swal from "sweetalert2";
 import Toggle from "../../components/ui/Toggle";
 import Loader from "../../components/Loader";
 import ModernSelect from "../../components/ModernSelect";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function Courses() {
   const { colors } = useTheme();
@@ -336,9 +337,9 @@ function Courses() {
                     }
                     className="relative cursor-pointer h-44 overflow-hidden bg-gray-100 group"
                   >
-                    {course.thumbnail?.url ? (
+                    {getMediaUrl(course.thumbnail) ? (
                       <img
-                        src={course.thumbnail.url}
+                        src={getMediaUrl(course.thumbnail)}
                         alt={course.title}
                         onError={(e) => {
                           e.target.onerror = null;
@@ -459,9 +460,9 @@ function Courses() {
                   style={cardStyle}
                 >
                   <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm bg-slate-100 flex items-center justify-center">
-                    {course.thumbnail?.url ? (
+                    {getMediaUrl(course.thumbnail) ? (
                       <img
-                        src={course.thumbnail.url}
+                        src={getMediaUrl(course.thumbnail)}
                         alt={course.title}
                         onError={(e) => {
                           e.target.onerror = null;

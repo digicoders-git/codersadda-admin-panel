@@ -21,6 +21,7 @@ import { toast } from "react-toastify";
 import { NavLink } from "react-router-dom";
 import Loader from "../../components/Loader";
 import Swal from "sweetalert2";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function ViewShort() {
   const { colors, isDarkMode } = useTheme();
@@ -173,7 +174,7 @@ function ViewShort() {
         <div className="flex justify-center bg-black/5 rounded-xl p-4">
           <div className="relative aspect-9/16 w-full max-w-sm rounded-lg overflow-hidden shadow-2xl bg-black">
             <video
-              src={short.video?.url?.replace("coders-adda-backend.onrender.com", "api.codersadda.com")}
+              src={getMediaUrl(short.video)}
               className="w-full h-full object-contain"
               controls
               autoPlay

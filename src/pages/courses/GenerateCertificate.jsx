@@ -166,7 +166,7 @@ export default function GenerateCertificate() {
             const imgUrl = cert.certificateImage || "";
             if (imgUrl.includes("/uploads/")) {
               const relativePath = imgUrl.substring(imgUrl.indexOf("/uploads/"));
-              return `${import.meta.env.VITE_API_BASE_URL || "https://coders-adda-backend.onrender.com"}${relativePath}`;
+              return `${import.meta.env.VITE_API_BASE_URL || "http://localhost:3900"}${relativePath}`;
             }
             return imgUrl;
           })(),

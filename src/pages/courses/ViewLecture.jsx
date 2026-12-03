@@ -5,6 +5,7 @@ import { getCourseById } from "../../apis/course";
 import { getLectureById } from "../../apis/lecture";
 import { toast } from "react-toastify";
 import Loader from "../../components/Loader";
+import { getMediaUrl } from "../../utils/mediaUrl";
 import {
   ArrowLeft,
   Play,
@@ -43,7 +44,7 @@ function ViewLecture() {
 
         if (lectureRes.success) {
           const l = lectureRes.data;
-          let resourceUrl = l.resource?.url;
+          let resourceUrl = getMediaUrl(l.resource);
           let originalName = l.resource?.url?.split("/").pop() || l.resource?.public_id?.split("/").pop() || "Download Notes";
           
           // Ensure originalName has an extension for the UI display
@@ -56,9 +57,9 @@ function ViewLecture() {
             ...l,
             lectureSrNo: l.srNo,
             isLocked: l.privacy === "locked",
-            videoUrl: l.video?.url,
+            videoUrl: getMediaUrl(l.video),
             videoFileName: l.video?.url?.split("/").pop() || l.video?.public_id?.split("/").pop() || "Video File",
-            thumbnailUrl: l.thumbnail?.url,
+            thumbnailUrl: getMediaUrl(l.thumbnail),
             pdfUrl: resourceUrl,
             pdfFileName: originalName,
           });
@@ -154,8 +155,8 @@ function ViewLecture() {
                     className="w-full h-full object-contain"
                     poster={
                       lecture.thumbnailUrl ||
-                      course.thumbnail?.url ||
-                      course.image
+                      getMediaUrl(course.thumbnail) ||
+                      getMediaUrl(course.image)
                     }
                   ></video>
                 ) : (

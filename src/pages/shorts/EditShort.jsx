@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { getShorts, updateShort as apiUpdateShort } from "../../apis/short";
 import { toast } from "react-toastify";
 import Loader from "../../components/Loader";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function EditShort() {
   const { colors } = useTheme();
@@ -189,7 +190,7 @@ function EditShort() {
                     onClick={(e) => e.stopPropagation()}
                   >
                     <video
-                      src={formData.videoPreview?.replace("coders-adda-backend.onrender.com", "api.codersadda.com")}
+                      src={getMediaUrl(formData.videoPreview)}
                       controls
                       autoPlay
                       muted

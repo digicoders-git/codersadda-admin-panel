@@ -28,6 +28,7 @@ import { getInstructors } from "../../apis/instructor";
 import { getAllCertificateTemplates } from "../../apis/certificate";
 import { toast } from "react-toastify";
 import Loader from "../../components/Loader";
+import { getMediaUrl } from "../../utils/mediaUrl";
 
 function EditCourse() {
   const { colors } = useTheme();
@@ -66,10 +67,10 @@ function EditCourse() {
             category: course.category?._id || course.category || "",
             priceType: (course.priceType || "free").toLowerCase(),
             description: course.description || course.about || "",
-            thumbnailPreview: course.thumbnail?.url || course.image || "",
+            thumbnailPreview: getMediaUrl(course.thumbnail || course.image),
             thumbnailFile: null,
             promoVideoFile: null,
-            promoVideoUrl: course.promoVideo?.url || course.promoVideoUrl || "",
+            promoVideoUrl: getMediaUrl(course.promoVideo || course.promoVideoUrl),
             badge: (course.badge || "normal").toLowerCase(),
             displayPlatform: course.displayPlatform || "both",
             status: course.isActive ? "Active" : "Disabled",
