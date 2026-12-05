@@ -91,6 +91,7 @@ import Coupons from "../pages/coupons/Coupons";
 import AddCoupon from "../pages/coupons/AddCoupon";
 import EditCoupon from "../pages/coupons/EditCoupon";
 import SupportTickets from "../pages/SupportTickets";
+import Withdrawals from "../pages/Withdrawals";
 import TrainingPrograms from "../pages/training/TrainingPrograms";
 import TrainingTypes from "../pages/training/TrainingTypes";
 import Faqs from "../pages/faqs/Faqs";
@@ -234,6 +235,7 @@ export const AppRoute = [
   { path: "coupons/add", component: AddCoupon },
   { path: "coupons/edit/:id", component: EditCoupon },
   { path: "support-tickets", component: SupportTickets },
+  { path: "withdrawals", component: Withdrawals },
   { path: "training-programs", component: TrainingPrograms },
   { path: "training-types", component: TrainingTypes },
   { path: "faqs", component: Faqs },

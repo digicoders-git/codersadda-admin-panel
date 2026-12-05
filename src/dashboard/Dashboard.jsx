@@ -27,6 +27,7 @@ import {
   HelpCircle,
   Radio,
   Download,
+  Wallet,
 } from "lucide-react";
 import { Clock } from "./Clock";
 import logo from "../assets/logo.png";
@@ -222,6 +223,7 @@ const Dashboard = () => {
       ],
     },
     { name: "Coupons", icon: Ticket, path: "/dashboard/coupons" },
+    { name: "Withdrawals", icon: Wallet, path: "/dashboard/withdrawals" },
     {
       name: "Training",
       icon: GraduationCap,
