@@ -52,6 +52,12 @@ function EditWebsiteCourse() {
           const course = courseRes.data;
           setFormData({
             ...course,
+            image: course.thumbnail?.url || course.thumbnail?.localUrl || course.image || "",
+            instructorImage:
+              course.instructor?.profilePicture?.url ||
+              course.instructor?.profilePicture?.localUrl ||
+              course.instructorImage ||
+              "",
             category: course.category?._id || course.category || "",
             instructor: course.instructor?._id || course.instructor || "",
           });
@@ -319,7 +325,11 @@ function EditWebsiteCourse() {
                 <label style={labelStyle}>Instructor Image</label>
                 <div className="flex items-center gap-4">
                   <img
-                    src={formData.instructorImage}
+                    src={formData.instructorImage || "https://placehold.co/64x64?text=User"}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = "https://placehold.co/64x64?text=User";
+                    }}
                     alt="Instructor"
                     className="w-16 h-16 rounded-full object-cover border"
                     style={{ borderColor: colors.accent + "30" }}
@@ -369,7 +379,11 @@ function EditWebsiteCourse() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
             <div>
               <img
-                src={formData.image}
+                src={formData.image || "https://placehold.co/300x200?text=No+Thumbnail"}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "https://placehold.co/300x200?text=No+Thumbnail";
+                }}
                 alt="Course"
                 className="w-full h-48 object-cover rounded-lg border"
                 style={{ borderColor: colors.accent + "30" }}

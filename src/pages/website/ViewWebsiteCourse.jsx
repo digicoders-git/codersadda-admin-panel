@@ -163,7 +163,16 @@ function ViewWebsiteCourse() {
             >
               <div className="relative">
                 <img
-                  src={course.image}
+                  src={
+                    course.thumbnail?.url ||
+                    course.thumbnail?.localUrl ||
+                    course.image ||
+                    "https://placehold.co/300x200?text=No+Thumbnail"
+                  }
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "https://placehold.co/300x200?text=No+Thumbnail";
+                  }}
                   alt={course.title}
                   className="w-full h-64 object-cover"
                 />

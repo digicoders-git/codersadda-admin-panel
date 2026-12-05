@@ -133,6 +133,18 @@ function WebsiteCourses() {
     }
   };
 
+  const getCourseThumbnail = (course) =>
+    course?.thumbnail?.url ||
+    course?.thumbnail?.localUrl ||
+    course?.image ||
+    "https://placehold.co/300x200?text=No+Thumbnail";
+
+  const getInstructorAvatar = (course) =>
+    course?.instructor?.profilePicture?.url ||
+    course?.instructor?.profilePicture?.localUrl ||
+    course?.instructorImage ||
+    "https://placehold.co/40x40?text=User";
+
   if (loading) return <div className="p-10 text-center">Loading...</div>;
 
   return (
@@ -261,8 +273,12 @@ function WebsiteCourses() {
                 {/* Course Image */}
                 <div className="relative h-48 overflow-hidden">
                     <img
-                      src={course.thumbnail?.url || "https://placehold.co/300x200?text=No+Thumbnail"}
+                      src={getCourseThumbnail(course)}
                       alt={course.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "https://placehold.co/300x200?text=No+Thumbnail";
+                      }}
                       className="w-full h-full object-cover"
                     />
                   <div className="absolute top-3 left-3 flex gap-2">
@@ -349,8 +365,16 @@ function WebsiteCourses() {
                   {/* Instructor */}
                   <div className="flex items-center gap-3 mb-4">
                     <img
-                      src={course.instructorImage}
-                      alt={course.instructor}
+                      src={getInstructorAvatar(course)}
+                      alt={
+                        typeof course.instructor === "object"
+                          ? course.instructor?.fullName
+                          : course.instructor || "Instructor"
+                      }
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "https://placehold.co/40x40?text=User";
+                      }}
                       className="w-8 h-8 rounded-full object-cover"
                     />
                     <span
@@ -422,8 +446,12 @@ function WebsiteCourses() {
                   {/* Course Image */}
                   <div className="relative w-24 h-16 rounded overflow-hidden flex-shrink-0">
                     <img
-                      src={course.image}
+                      src={getCourseThumbnail(course)}
                       alt={course.title}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "https://placehold.co/300x200?text=No+Thumbnail";
+                      }}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -472,8 +500,16 @@ function WebsiteCourses() {
                           </span>
                           <div className="flex items-center gap-2">
                             <img
-                              src={course.instructorImage}
-                              alt={course.instructor}
+                              src={getInstructorAvatar(course)}
+                              alt={
+                                typeof course.instructor === "object"
+                                  ? course.instructor?.fullName
+                                  : course.instructor || "Instructor"
+                              }
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = "https://placehold.co/40x40?text=User";
+                              }}
                               className="w-6 h-6 rounded-full object-cover"
                             />
                             <span
