@@ -222,6 +222,14 @@ const Dashboard = () => {
       ],
     },
     { name: "Coupons", icon: Ticket, path: "/dashboard/coupons" },
+    {
+      name: "Training",
+      icon: GraduationCap,
+      submenu: [
+        { name: "Training Types", path: "/dashboard/training-types" },
+        { name: "All Programs", path: "/dashboard/training-programs" },
+      ],
+    },
     { name: "Support Tickets", icon: LifeBuoy, path: "/dashboard/support-tickets" },
     { name: "FAQs", icon: HelpCircle, path: "/dashboard/faqs" },
     { name: "Notifications", icon: Bell, path: "/dashboard/notifications" },

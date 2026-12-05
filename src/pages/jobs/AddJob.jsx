@@ -6,7 +6,6 @@ import {
   Building2,
   Globe,
   Mail,
-  MapPin,
   Phone,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
@@ -14,6 +13,7 @@ import { createJob } from "../../apis/job";
 import { toast } from "react-toastify";
 import ModernSelect from "../../components/ModernSelect";
 import Loader from "../../components/Loader";
+import LocationAutocomplete from "../../components/LocationAutocomplete";
 
 function AddJob() {
   const { colors } = useTheme();
@@ -150,16 +150,14 @@ function AddJob() {
             </div>
             <div className="space-y-1">
               <label style={labelStyle}>Location</label>
-              <input
-                type="text"
+              <LocationAutocomplete
                 required
+                mode="city"
                 value={formData.location}
-                onChange={(e) =>
-                  setFormData({ ...formData, location: e.target.value })
-                }
+                onChange={(val) => setFormData({ ...formData, location: val })}
                 placeholder="Ex: Lucknow, Noida"
-                className="w-full px-4 py-2 rounded-md border outline-none text-sm"
-                style={inputStyle}
+                className="w-full py-2 rounded-md border outline-none text-sm"
+                inputStyle={inputStyle}
               />
             </div>
             <div className="space-y-1">
@@ -372,19 +370,19 @@ function AddJob() {
           {/* Full Address Field */}
           <div className="mt-4 space-y-1">
             <label style={labelStyle}>Full Address</label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-3 opacity-30" size={16} />
-              <textarea
-                rows="3"
-                value={formData.fullAddress}
-                onChange={(e) =>
-                  setFormData({ ...formData, fullAddress: e.target.value })
-                }
-                placeholder="Enter complete company address..."
-                className="w-full pl-10 pr-4 py-3 rounded-md border outline-none resize-none text-sm"
-                style={inputStyle}
-              ></textarea>
-            </div>
+            <LocationAutocomplete
+              multiline
+              rows={3}
+              showIcon
+              mode="address"
+              value={formData.fullAddress}
+              onChange={(val) =>
+                setFormData({ ...formData, fullAddress: val })
+              }
+              placeholder="Enter complete company address..."
+              className="w-full py-3 rounded-md border outline-none resize-none text-sm"
+              inputStyle={inputStyle}
+            />
           </div>
         </div>
 

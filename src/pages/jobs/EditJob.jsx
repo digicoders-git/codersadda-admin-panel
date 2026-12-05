@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { getJobById, updateJob as apiUpdateJob } from "../../apis/job";
 import { toast } from "react-toastify";
 import Loader from "../../components/Loader";
+import LocationAutocomplete from "../../components/LocationAutocomplete";
 
 function EditJob() {
   const { colors } = useTheme();
@@ -146,15 +147,16 @@ function EditJob() {
                 </div>
                 <div className="space-y-1">
                   <label style={labelStyle}>Location</label>
-                  <input
-                    type="text"
+                  <LocationAutocomplete
                     required
+                    mode="city"
                     value={formData.location || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, location: e.target.value })
+                    onChange={(val) =>
+                      setFormData({ ...formData, location: val })
                     }
-                    className="w-full px-4 py-2 rounded-md border outline-none text-sm"
-                    style={inputStyle}
+                    placeholder="Ex: Lucknow, Noida"
+                    className="w-full py-2 rounded-md border outline-none text-sm"
+                    inputStyle={inputStyle}
                   />
                 </div>
                 <div className="space-y-1">
@@ -349,15 +351,19 @@ function EditJob() {
 
               <div className="mt-4 space-y-1">
                 <label style={labelStyle}>Address</label>
-                <textarea
-                  rows="3"
+                <LocationAutocomplete
+                  multiline
+                  rows={3}
+                  showIcon
+                  mode="address"
                   value={formData.fullAddress || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, fullAddress: e.target.value })
+                  onChange={(val) =>
+                    setFormData({ ...formData, fullAddress: val })
                   }
-                  className="w-full px-4 py-3 rounded-md border outline-none resize-none text-sm"
-                  style={inputStyle}
-                ></textarea>
+                  placeholder="Enter complete company address..."
+                  className="w-full py-3 rounded-md border outline-none resize-none text-sm"
+                  inputStyle={inputStyle}
+                />
               </div>
             </div>
           </div>
