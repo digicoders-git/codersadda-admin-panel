@@ -303,12 +303,13 @@ function Sales() {
         name: "Earnings",
         colorByPoint: true,
         data: [
-          { name: "Courses", y: lifetime.course, color: "#3b82f6" },
-          { name: "Ebooks", y: lifetime.ebook, color: "#6366f1" },
-          { name: "Jobs", y: lifetime.job, color: "#10b981" },
+          { name: "Courses", y: lifetime.course || 0, color: "#3b82f6" },
+          { name: "Lectures", y: lifetime.lecture || 0, color: "#0ea5e9" },
+          { name: "Ebooks", y: lifetime.ebook || 0, color: "#6366f1" },
+          { name: "Jobs", y: lifetime.job || 0, color: "#10b981" },
           {
             name: "Subscriptions",
-            y: lifetime.subscription,
+            y: lifetime.subscription || 0,
             color: "#f97316",
           },
         ],
@@ -367,7 +368,7 @@ function Sales() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 min-h-[160px] relative">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[160px] relative">
         {loading ? (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-white/50 backdrop-blur-[1px] rounded-lg">
             <Loader size={50} />
@@ -442,7 +443,7 @@ function Sales() {
                 className="text-xl font-bold mb-8 self-start px-4"
                 style={{ color: colors.text }}
               >
-                Revenue Distribution (Last 6 Months)
+                Lifetime Revenue Distribution
               </h3>
               <div className="w-full">
                 <HighchartsReact
@@ -586,7 +587,7 @@ function Sales() {
                       className="text-xs opacity-60"
                       style={{ color: colors.textSecondary }}
                     >
-                      {ebook.author}
+                      {ebook.authorName || ebook.author || "CodersAdda"}
                     </p>
                   </div>
                   <div className="text-right">
