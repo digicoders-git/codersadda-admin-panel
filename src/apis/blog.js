@@ -33,3 +33,10 @@ export const toggleBlogStatus = async (id) => {
   const response = await http.patch(`/blog/toggle-status/${id}`);
   return response.data;
 };
+
+export const uploadBlogInlineImage = async (file) => {
+  const formData = new FormData();
+  formData.append('image', file);
+  const response = await http.post('/blog/upload-inline-image', formData);
+  return response.data;
+};

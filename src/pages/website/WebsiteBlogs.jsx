@@ -9,6 +9,7 @@ import {
   Grid,
   List,
   FileText,
+  Tag,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import {
@@ -17,14 +18,18 @@ import {
   toggleBlogStatus as apiToggleBlogStatus,
   updateBlog as apiUpdateBlog,
 } from "../../apis/blog";
+import { getBlogCategories } from "../../apis/blogCategory";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import Toggle from "../../components/ui/Toggle";
+import ModernSelect from "../../components/ModernSelect";
 
 function WebsiteBlogs() {
   const { colors } = useTheme();
   const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState("list");
@@ -32,16 +37,22 @@ function WebsiteBlogs() {
   const fetchBlogs = async () => {
     try {
       setLoading(true);
-      const res = await getBlogs();
-      if (res.success) {
-        const mapped = res.data.map(blog => ({
+      const [blogsRes, catsRes] = await Promise.all([
+        getBlogs({ limit: 100 }),
+        getBlogCategories({ limit: 100 }),
+      ]);
+      if (catsRes.success && Array.isArray(catsRes.data)) {
+        setCategories(catsRes.data);
+      }
+      if (blogsRes.success) {
+        const mapped = blogsRes.data.map(blog => ({
           ...blog,
           status: blog.isActive ? "Active" : "Disabled",
           image: blog.image?.url || "https://placehold.co/400x250?text=No+Image"
         }));
         setBlogs(mapped);
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to fetch blogs");
     } finally {
       setLoading(false);
@@ -52,11 +63,19 @@ function WebsiteBlogs() {
     fetchBlogs();
   }, []);
 
-  const filteredBlogs = blogs.filter(
-    (blog) =>
-      blog.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      blog.description?.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const filteredBlogs = blogs.filter((blog) => {
+    const q = searchTerm.toLowerCase();
+    const matchesSearch =
+      blog.title?.toLowerCase().includes(q) ||
+      blog.slug?.toLowerCase().includes(q) ||
+      blog.description?.toLowerCase().includes(q) ||
+      blog.category?.name?.toLowerCase().includes(q) ||
+      (Array.isArray(blog.tags) && blog.tags.some((t) => t.toLowerCase().includes(q)));
+    const blogCatId = blog.category?._id || blog.category || "";
+    const matchesCategory =
+      selectedCategory === "all" || blogCatId === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   const handleDelete = async (id, title) => {
     const result = await Swal.fire({
@@ -146,14 +165,28 @@ function WebsiteBlogs() {
             </p>
           </div>
         </div>
-        <button
-          onClick={() => navigate("/dashboard/website/blogs/add")}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all cursor-pointer"
-          style={{ backgroundColor: colors.primary, color: colors.background }}
-        >
-          <Plus size={18} />
-          Add Blog
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => navigate("/dashboard/website/blog-categories")}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm border transition-all cursor-pointer"
+            style={{
+              backgroundColor: colors.sidebar || colors.background,
+              color: colors.primary,
+              borderColor: colors.primary + "35",
+            }}
+          >
+            <Tag size={16} />
+            Blog Categories
+          </button>
+          <button
+            onClick={() => navigate("/dashboard/website/blogs/add")}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all cursor-pointer"
+            style={{ backgroundColor: colors.primary, color: colors.background }}
+          >
+            <Plus size={18} />
+            Add Blog
+          </button>
+        </div>
       </div>
 
       <div className="flex-shrink-0 flex flex-col sm:flex-row gap-4 mb-6">
@@ -174,6 +207,21 @@ function WebsiteBlogs() {
               borderColor: colors.accent + "30",
               color: colors.text,
             }}
+          />
+        </div>
+
+        <div className="w-full sm:w-52">
+          <ModernSelect
+            options={[
+              { value: "all", label: "All Categories" },
+              ...categories.map((cat) => ({
+                value: cat._id,
+                label: cat.name,
+              })),
+            ]}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            placeholder="Filter by Category"
           />
         </div>
 
@@ -254,19 +302,59 @@ function WebsiteBlogs() {
                 </div>
 
                 <div className="p-4">
-                  <div
-                    className="text-xs mb-2"
-                    style={{ color: colors.textSecondary }}
-                  >
-                    {formatDate(blog.createdAt)}
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span
+                      className="text-xs"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      {formatDate(blog.createdAt)}
+                    </span>
+                    {blog.category?.name && (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                        style={{
+                          backgroundColor: colors.primary + "15",
+                          color: colors.primary,
+                        }}
+                      >
+                        <Tag size={10} />
+                        {blog.category.name}
+                      </span>
+                    )}
                   </div>
 
                   <h3
-                    className="font-bold text-lg mb-2 line-clamp-2"
+                    className="font-bold text-lg mb-1 line-clamp-2"
                     style={{ color: colors.text }}
                   >
                     {blog.title}
                   </h3>
+
+                  {blog.slug && (
+                    <p
+                      className="text-[11px] font-mono mb-2 truncate"
+                      style={{ color: colors.primary }}
+                    >
+                      /blog/{blog.slug}
+                    </p>
+                  )}
+
+                  {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-2.5">
+                      {blog.tags.slice(0, 3).map((tag, i) => (
+                        <span
+                          key={`${tag}-${i}`}
+                          className="px-2 py-0.5 rounded text-[10px] font-semibold"
+                          style={{
+                            backgroundColor: colors.accent + "12",
+                            color: colors.textSecondary,
+                          }}
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   <p
                     className="text-sm mb-4 line-clamp-3"
@@ -336,11 +424,25 @@ function WebsiteBlogs() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <div
-                          className="text-xs mb-1"
-                          style={{ color: colors.textSecondary }}
-                        >
-                          {formatDate(blog.createdAt)}
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span
+                            className="text-xs"
+                            style={{ color: colors.textSecondary }}
+                          >
+                            {formatDate(blog.createdAt)}
+                          </span>
+                          {blog.category?.name && (
+                            <span
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                              style={{
+                                backgroundColor: colors.primary + "15",
+                                color: colors.primary,
+                              }}
+                            >
+                              <Tag size={10} />
+                              {blog.category.name}
+                            </span>
+                          )}
                         </div>
                         <h3
                           className="font-bold text-lg mb-1"
@@ -348,6 +450,30 @@ function WebsiteBlogs() {
                         >
                           {blog.title}
                         </h3>
+                        {blog.slug && (
+                          <p
+                            className="text-[11px] font-mono mb-1 truncate"
+                            style={{ color: colors.primary }}
+                          >
+                            /blog/{blog.slug}
+                          </p>
+                        )}
+                        {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mb-1.5">
+                            {blog.tags.slice(0, 4).map((tag, i) => (
+                              <span
+                                key={`${tag}-${i}`}
+                                className="px-2 py-0.5 rounded text-[10px] font-semibold"
+                                style={{
+                                  backgroundColor: colors.accent + "12",
+                                  color: colors.textSecondary,
+                                }}
+                              >
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         <p
                           className="text-sm line-clamp-2"
                           style={{ color: colors.textSecondary }}

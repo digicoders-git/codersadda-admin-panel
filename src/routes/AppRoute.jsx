@@ -67,6 +67,7 @@ import AddWebsiteReview from "../pages/website/AddWebsiteReview";
 import EditWebsiteReview from "../pages/website/EditWebsiteReview";
 import ViewWebsiteReview from "../pages/website/ViewWebsiteReview";
 import WebsiteBlogs from "../pages/website/WebsiteBlogs";
+import BlogCategories from "../pages/website/BlogCategories";
 import AddWebsiteBlog from "../pages/website/AddWebsiteBlog";
 import EditWebsiteBlog from "../pages/website/EditWebsiteBlog";
 import ViewWebsiteBlog from "../pages/website/ViewWebsiteBlog";
@@ -176,6 +177,7 @@ export const AppRoute = [
   { path: "website/reviews/edit/:id", component: EditWebsiteReview },
   { path: "website/reviews/view/:id", component: ViewWebsiteReview },
   { path: "website/blogs", component: WebsiteBlogs },
+  { path: "website/blog-categories", component: BlogCategories },
   { path: "website/blogs/add", component: AddWebsiteBlog },
   { path: "website/blogs/edit/:id", component: EditWebsiteBlog },
   { path: "website/blogs/view/:id", component: ViewWebsiteBlog },

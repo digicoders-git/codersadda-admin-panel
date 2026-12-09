@@ -1,11 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Save, Upload } from "lucide-react";
+import { ArrowLeft, Save, Plus } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { getBlogById, updateBlog as apiUpdateBlog } from "../../apis/blog";
+import { getBlogCategories } from "../../apis/blogCategory";
 import { toast } from "react-toastify";
 import ModernSelect from "../../components/ModernSelect";
 import RichTextEditor from "../../components/RichTextEditor";
+import BlogMetaFields from "../../components/BlogMetaFields";
+import BlogFaqFields from "../../components/BlogFaqFields";
+import { slugifyText } from "../../utils/slugify";
 
 function EditWebsiteBlog() {
   const { colors } = useTheme();
@@ -13,34 +17,59 @@ function EditWebsiteBlog() {
   const navigate = useNavigate();
   const imageInputRef = useRef(null);
   const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
 
   const [formData, setFormData] = useState({
     title: "",
+    slug: "",
+    category: "",
+    tags: [],
+    faqs: [],
     description: "",
+    displayPlatform: "both",
     status: "Active",
-    image: "", // URL for display
+    image: "",
   });
   const [imageFile, setImageFile] = useState(null);
 
   useEffect(() => {
-    const fetchBlog = async () => {
+    const fetchData = async () => {
       try {
         setLoading(true);
-        const res = await getBlogById(id);
-        if (res.success && res.data) {
-          setFormData(res.data);
+        const [catRes, blogRes] = await Promise.all([
+          getBlogCategories({ isActive: "true", limit: 100 }),
+          getBlogById(id),
+        ]);
+
+        if (catRes.success && Array.isArray(catRes.data)) {
+          setCategories(catRes.data);
+        }
+
+        if (blogRes.success && blogRes.data) {
+          const b = blogRes.data;
+          setFormData({
+            title: b.title || "",
+            slug: b.slug || slugifyText(b.title || ""),
+            category: b.category?._id || b.category || "",
+            tags: Array.isArray(b.tags) ? b.tags : [],
+            faqs: Array.isArray(b.faqs) ? b.faqs : [],
+            description: b.description || "",
+            displayPlatform: b.displayPlatform || "both",
+            status: b.isActive ? "Active" : "Disabled",
+            image: b.image?.url || b.image?.localUrl || (typeof b.image === "string" ? b.image : ""),
+          });
         } else {
           toast.error("Blog not found");
           navigate("/dashboard/website/blogs");
         }
-      } catch (error) {
+      } catch {
         toast.error("Failed to fetch blog details");
         navigate("/dashboard/website/blogs");
       } finally {
         setLoading(false);
       }
     };
-    fetchBlog();
+    fetchData();
   }, [id, navigate]);
 
   const handleImageChange = (e) => {
@@ -61,14 +90,26 @@ function EditWebsiteBlog() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title || !formData.description) {
-      toast.warning("Please fill in all required fields");
+    if (!formData.title?.trim() || !formData.category || !formData.description?.trim()) {
+      toast.warning("Please enter title, choose a blog category, and add description");
       return;
     }
 
     const data = new FormData();
-    data.append("title", formData.title);
+    data.append("title", formData.title.trim());
+    data.append("slug", slugifyText(formData.slug || formData.title));
+    data.append("category", formData.category);
+    data.append("tags", JSON.stringify(formData.tags || []));
+    data.append(
+      "faqs",
+      JSON.stringify(
+        (formData.faqs || []).filter(
+          (f) => f.question?.trim() && f.answer?.trim()
+        )
+      )
+    );
     data.append("description", formData.description);
+    data.append("displayPlatform", formData.displayPlatform || "both");
     data.append("status", formData.status);
     if (imageFile) {
       data.append("image", imageFile);
@@ -80,8 +121,8 @@ function EditWebsiteBlog() {
         toast.success("Blog updated successfully!");
         navigate("/dashboard/website/blogs");
       }
-    } catch (err) {
-      toast.error("Failed to update blog");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to update blog");
     }
   };
 
@@ -114,7 +155,7 @@ function EditWebsiteBlog() {
         </h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
+      <form onSubmit={handleSubmit} className="w-full space-y-6">
         <div
           className="p-6 rounded-lg border shadow-sm"
           style={{
@@ -147,6 +188,48 @@ function EditWebsiteBlog() {
                     borderColor: colors.accent + "30",
                     color: colors.text,
                   }}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label style={labelStyle}>Blog Category *</label>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/dashboard/website/blog-categories")}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold mb-2 cursor-pointer hover:underline"
+                    style={{ color: colors.primary }}
+                  >
+                    <Plus size={12} /> Manage Categories
+                  </button>
+                </div>
+                <ModernSelect
+                  options={categories.map((cat) => ({
+                    value: cat._id,
+                    label: cat.name,
+                  }))}
+                  value={formData.category}
+                  onChange={(value) =>
+                    setFormData({ ...formData, category: value })
+                  }
+                  placeholder="Select Blog Category"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label style={labelStyle}>Display Platform</label>
+                <ModernSelect
+                  options={[
+                    { value: "both", label: "Both (App & Website)" },
+                    { value: "app", label: "App Only" },
+                    { value: "website", label: "Website Only" },
+                    { value: "none", label: "None (Hide Everywhere)" },
+                  ]}
+                  value={formData.displayPlatform || "both"}
+                  onChange={(value) =>
+                    setFormData({ ...formData, displayPlatform: value })
+                  }
+                  placeholder="Select Display Platform"
                 />
               </div>
 
@@ -200,13 +283,27 @@ function EditWebsiteBlog() {
             </div>
           </div>
 
+          <BlogMetaFields
+            title={formData.title}
+            slug={formData.slug}
+            onSlugChange={(nextSlug) =>
+              setFormData((prev) => ({ ...prev, slug: nextSlug }))
+            }
+            tags={formData.tags}
+            onTagsChange={(nextTags) =>
+              setFormData((prev) => ({ ...prev, tags: nextTags }))
+            }
+            colors={colors}
+            labelStyle={labelStyle}
+          />
+
           <div className="mt-6">
             <div className="space-y-1">
               <label style={labelStyle}>Blog Description *</label>
               <RichTextEditor
                 value={formData.description}
                 onChange={(content) =>
-                  setFormData({ ...formData, description: content })
+                  setFormData((prev) => ({ ...prev, description: content }))
                 }
                 placeholder="Enter blog description..."
                 colors={colors}
@@ -214,6 +311,15 @@ function EditWebsiteBlog() {
             </div>
           </div>
         </div>
+
+        <BlogFaqFields
+          faqs={formData.faqs}
+          onFaqsChange={(nextFaqs) =>
+            setFormData((prev) => ({ ...prev, faqs: nextFaqs }))
+          }
+          colors={colors}
+          labelStyle={labelStyle}
+        />
 
         <div className="flex flex-col sm:flex-row gap-3 pt-4">
           <button

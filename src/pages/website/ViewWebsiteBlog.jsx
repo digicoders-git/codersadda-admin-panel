@@ -7,6 +7,7 @@ import {
   FileText,
   Calendar,
   Clock,
+  Tag,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { getBlogById, deleteBlog as apiDeleteBlog } from "../../apis/blog";
@@ -26,7 +27,12 @@ function ViewWebsiteBlog() {
         setLoading(true);
         const res = await getBlogById(id);
         if (res.success && res.data) {
-          setBlog(res.data);
+          const b = res.data;
+          setBlog({
+            ...b,
+            status: b.isActive ? "Active" : "Disabled",
+            imageUrl: b.image?.url || b.image?.localUrl || "https://placehold.co/400x250?text=No+Image",
+          });
         } else {
           toast.error("Blog not found");
           navigate("/dashboard/website/blogs");
@@ -147,7 +153,7 @@ function ViewWebsiteBlog() {
             >
               <div className="relative">
                 <img
-                  src={blog.image}
+                  src={blog.imageUrl}
                   alt={blog.title}
                   className="w-full h-64 object-cover"
                 />
@@ -187,6 +193,50 @@ function ViewWebsiteBlog() {
                 borderColor: colors.accent + "20",
               }}
             >
+              <div className="flex flex-wrap items-center gap-2.5 mb-4">
+                {blog.category?.name && (
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                    style={{
+                      backgroundColor: colors.primary + "15",
+                      color: colors.primary,
+                    }}
+                  >
+                    <Tag size={12} />
+                    {blog.category.name}
+                  </span>
+                )}
+                {blog.slug && (
+                  <span
+                    className="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono border"
+                    style={{
+                      backgroundColor: colors.background,
+                      color: colors.textSecondary,
+                      borderColor: colors.accent + "25",
+                    }}
+                  >
+                    /blog/{blog.slug}
+                  </span>
+                )}
+              </div>
+
+              {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mb-5">
+                  {blog.tags.map((tag, i) => (
+                    <span
+                      key={`${tag}-${i}`}
+                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                      style={{
+                        backgroundColor: colors.accent + "15",
+                        color: colors.text,
+                      }}
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <h2
                 className="text-3xl font-bold mb-6"
                 style={{ color: colors.text }}
@@ -237,15 +287,14 @@ function ViewWebsiteBlog() {
                     Blog Content
                   </h3>
                   <div
-                    className="p-4 rounded-lg leading-relaxed"
+                    className="p-4 rounded-lg leading-relaxed prose max-w-none"
                     style={{
                       backgroundColor: colors.background,
                       color: colors.text,
                       border: `1px solid ${colors.accent}30`,
                     }}
-                  >
-                    {blog.description}
-                  </div>
+                    dangerouslySetInnerHTML={{ __html: blog.description }}
+                  />
                 </div>
               </div>
 
@@ -276,7 +325,14 @@ function ViewWebsiteBlog() {
                     className="text-2xl font-bold"
                     style={{ color: colors.text }}
                   >
-                    {blog.description.split(" ").length}
+                    {blog.description
+                      ? blog.description
+                          .replace(/<[^>]*>/g, " ")
+                          .replace(/\s+/g, " ")
+                          .trim()
+                          .split(" ")
+                          .filter(Boolean).length
+                      : 0}
                   </div>
                   <div
                     className="text-sm font-semibold"

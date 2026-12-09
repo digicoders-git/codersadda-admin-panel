@@ -244,6 +244,7 @@ const Dashboard = () => {
         { name: "Categories", path: "/dashboard/website/categories" },
         { name: "Our Services", path: "/dashboard/website/services" },
         { name: "Student Reviews", path: "/dashboard/website/reviews" },
+        { name: "Blog Categories", path: "/dashboard/website/blog-categories" },
         { name: "Blogs", path: "/dashboard/website/blogs" },
         { name: "Subscriptions", path: "/dashboard/website/subscriptions" },
       ],

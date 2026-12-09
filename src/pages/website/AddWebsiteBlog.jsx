@@ -1,23 +1,47 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Save, Upload } from "lucide-react";
+import { ArrowLeft, Save, Plus } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { createBlog } from "../../apis/blog";
+import { getBlogCategories } from "../../apis/blogCategory";
 import { toast } from "react-toastify";
 import ModernSelect from "../../components/ModernSelect";
 import RichTextEditor from "../../components/RichTextEditor";
+import BlogMetaFields from "../../components/BlogMetaFields";
+import BlogFaqFields from "../../components/BlogFaqFields";
+import { slugifyText } from "../../utils/slugify";
 
 function AddWebsiteBlog() {
   const { colors } = useTheme();
   const navigate = useNavigate();
   const imageInputRef = useRef(null);
 
+  const [categories, setCategories] = useState([]);
+  const [slugTouched, setSlugTouched] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
+    slug: "",
+    category: "",
+    tags: [],
+    faqs: [],
     description: "",
     displayPlatform: "both",
     status: "Active",
   });
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const res = await getBlogCategories({ isActive: "true", limit: 100 });
+        if (res.success && Array.isArray(res.data)) {
+          setCategories(res.data);
+        }
+      } catch {
+        toast.error("Failed to load blog categories");
+      }
+    };
+    loadCategories();
+  }, []);
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState("https://placehold.co/400x250?text=Blog+Image");
 
@@ -39,13 +63,24 @@ function AddWebsiteBlog() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.title || !formData.description) {
-      toast.warning("Please fill in all required fields");
+    if (!formData.title?.trim() || !formData.category || !formData.description?.trim()) {
+      toast.warning("Please enter title, choose a blog category, and add description");
       return;
     }
 
     const data = new FormData();
-    data.append("title", formData.title);
+    data.append("title", formData.title.trim());
+    data.append("slug", slugifyText(formData.slug || formData.title));
+    data.append("category", formData.category);
+    data.append("tags", JSON.stringify(formData.tags || []));
+    data.append(
+      "faqs",
+      JSON.stringify(
+        (formData.faqs || []).filter(
+          (f) => f.question?.trim() && f.answer?.trim()
+        )
+      )
+    );
     data.append("description", formData.description);
     data.append("displayPlatform", formData.displayPlatform || "both");
     data.append("status", formData.status);
@@ -59,8 +94,8 @@ function AddWebsiteBlog() {
         toast.success("Blog added successfully!");
         navigate("/dashboard/website/blogs");
       }
-    } catch (err) {
-      toast.error("Failed to add blog");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to add blog");
     }
   };
 
@@ -91,7 +126,7 @@ function AddWebsiteBlog() {
         </h1>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
+      <form onSubmit={handleSubmit} className="w-full space-y-6">
         <div
           className="p-6 rounded-lg border shadow-sm"
           style={{
@@ -114,9 +149,14 @@ function AddWebsiteBlog() {
                   type="text"
                   required
                   value={formData.title}
-                  onChange={(e) =>
-                    setFormData({ ...formData, title: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const nextTitle = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      title: nextTitle,
+                      slug: slugTouched ? prev.slug : slugifyText(nextTitle),
+                    }));
+                  }}
                   placeholder="Enter blog title"
                   className="w-full px-4 py-2 rounded-md border outline-none transition-all text-sm"
                   style={{
@@ -124,6 +164,35 @@ function AddWebsiteBlog() {
                     borderColor: colors.accent + "30",
                     color: colors.text,
                   }}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label style={labelStyle}>Blog Category *</label>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/dashboard/website/blog-categories")}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold mb-2 cursor-pointer hover:underline"
+                    style={{ color: colors.primary }}
+                  >
+                    <Plus size={12} /> Manage Categories
+                  </button>
+                </div>
+                <ModernSelect
+                  options={categories.map((cat) => ({
+                    value: cat._id,
+                    label: cat.name,
+                  }))}
+                  value={formData.category}
+                  onChange={(value) =>
+                    setFormData({ ...formData, category: value })
+                  }
+                  placeholder={
+                    categories.length > 0
+                      ? "Select Blog Category"
+                      : "No active categories — add one first"
+                  }
                 />
               </div>
 
@@ -200,13 +269,28 @@ function AddWebsiteBlog() {
             </div>
           </div>
 
+          <BlogMetaFields
+            title={formData.title}
+            slug={formData.slug}
+            onSlugChange={(nextSlug, resetAuto) => {
+              setSlugTouched(!resetAuto);
+              setFormData((prev) => ({ ...prev, slug: nextSlug }));
+            }}
+            tags={formData.tags}
+            onTagsChange={(nextTags) =>
+              setFormData((prev) => ({ ...prev, tags: nextTags }))
+            }
+            colors={colors}
+            labelStyle={labelStyle}
+          />
+
           <div className="mt-6">
             <div className="space-y-1">
               <label style={labelStyle}>Blog Description *</label>
               <RichTextEditor
                 value={formData.description}
                 onChange={(content) =>
-                  setFormData({ ...formData, description: content })
+                  setFormData((prev) => ({ ...prev, description: content }))
                 }
                 placeholder="Enter blog description..."
                 colors={colors}
@@ -214,6 +298,15 @@ function AddWebsiteBlog() {
             </div>
           </div>
         </div>
+
+        <BlogFaqFields
+          faqs={formData.faqs}
+          onFaqsChange={(nextFaqs) =>
+            setFormData((prev) => ({ ...prev, faqs: nextFaqs }))
+          }
+          colors={colors}
+          labelStyle={labelStyle}
+        />
 
         <div className="flex flex-col sm:flex-row gap-3 pt-4">
           <button
