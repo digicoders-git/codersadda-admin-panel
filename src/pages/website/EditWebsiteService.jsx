@@ -11,7 +11,7 @@ function EditWebsiteService() {
   const { colors } = useTheme();
   const { id } = useParams();
   const navigate = useNavigate();
-  const iconInputRef = useRef(null);
+  const imageInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -19,8 +19,8 @@ function EditWebsiteService() {
     displayPlatform: "both",
     status: "Active",
   });
-  const [iconFile, setIconFile] = useState(null);
-  const [preview, setPreview] = useState("https://placehold.co/150x150?text=Service+Icon");
+  const [imageFile, setImageFile] = useState(null);
+  const [preview, setPreview] = useState("https://placehold.co/600x400?text=Service+Image");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ function EditWebsiteService() {
             displayPlatform: s.displayPlatform || "both",
             status: s.isActive ? "Active" : "Disabled",
           });
-          setPreview(s.icon?.url || s.icon?.localUrl || "https://placehold.co/150x150?text=Service+Icon");
+          setPreview(s.image?.url || s.icon?.url || s.icon?.localUrl || "https://placehold.co/600x400?text=Service+Image");
         }
       } catch (err) {
         toast.error("Failed to load service data");
@@ -48,14 +48,14 @@ function EditWebsiteService() {
     fetchServiceData();
   }, [id, navigate]);
 
-  const handleIconChange = (e) => {
+  const handleImageChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        toast.error("Icon image size should be under 2MB");
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Service image size should be under 5MB");
         return;
       }
-      setIconFile(file);
+      setImageFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreview(reader.result);
@@ -79,8 +79,8 @@ function EditWebsiteService() {
     data.append("description", formData.description);
     data.append("displayPlatform", formData.displayPlatform || "both");
     data.append("status", formData.status);
-    if (iconFile) {
-      data.append("icon", iconFile);
+    if (imageFile) {
+      data.append("icon", imageFile);
     }
 
     try {
@@ -128,29 +128,32 @@ function EditWebsiteService() {
         >
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: colors.textSecondary }}>
-              Service Icon / Banner
+              Service Image
             </label>
             <div className="flex items-center gap-6">
-              <div className="w-24 h-24 rounded-xl border overflow-hidden flex items-center justify-center bg-slate-50 p-2">
-                <img src={preview} alt="Preview" className="w-full h-full object-contain" />
+              <div className="w-44 h-28 rounded-xl border overflow-hidden flex items-center justify-center bg-slate-50">
+                <img src={preview} alt="Service Preview" className="w-full h-full object-cover" />
               </div>
               <div>
                 <input
                   type="file"
-                  ref={iconInputRef}
-                  onChange={handleIconChange}
+                  ref={imageInputRef}
+                  onChange={handleImageChange}
                   accept="image/*"
                   className="hidden"
                 />
                 <button
                   type="button"
-                  onClick={() => iconInputRef.current?.click()}
+                  onClick={() => imageInputRef.current?.click()}
                   className="px-4 py-2 rounded-lg border font-bold text-sm flex items-center gap-2 hover:bg-slate-50 cursor-pointer"
                   style={{ color: colors.primary, borderColor: colors.primary + "40" }}
                 >
                   <Upload size={16} />
-                  <span>Change Icon</span>
+                  <span>Change Image</span>
                 </button>
+                <p className="text-[11px] mt-1.5 opacity-60" style={{ color: colors.textSecondary }}>
+                  Recommended landscape image (16:9 or 3:2), max 5MB
+                </p>
               </div>
             </div>
           </div>

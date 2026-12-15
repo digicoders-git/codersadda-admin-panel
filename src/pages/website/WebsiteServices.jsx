@@ -36,7 +36,7 @@ function WebsiteServices() {
         const mapped = res.data.map(item => ({
           ...item,
           status: item.isActive ? "Active" : "Disabled",
-          iconUrl: item.icon?.url || item.icon?.localUrl || "https://placehold.co/100x100?text=Service"
+          imageUrl: item.image?.url || item.icon?.url || item.icon?.localUrl || "https://placehold.co/600x400?text=Service+Image"
         }));
         setServices(mapped);
       }
@@ -216,11 +216,11 @@ function WebsiteServices() {
                   borderColor: colors.accent + "20",
                 }}
               >
-                <div className="relative h-40 overflow-hidden bg-slate-100 flex items-center justify-center p-4">
+                <div className="relative h-44 overflow-hidden bg-slate-100">
                   <img
-                    src={service.iconUrl}
+                    src={service.imageUrl}
                     alt={service.title}
-                    className="w-20 h-20 object-contain"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute top-3 right-3">
                     <button
@@ -291,11 +291,11 @@ function WebsiteServices() {
                 }}
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0 bg-slate-100 flex items-center justify-center p-2">
+                  <div className="w-20 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-slate-100">
                     <img
-                      src={service.iconUrl}
+                      src={service.imageUrl}
                       alt={service.title}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover"
                     />
                   </div>
 
