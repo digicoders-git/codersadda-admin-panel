@@ -47,6 +47,7 @@ function Category() {
   // Form States
   const [categoryName, setCategoryName] = useState("");
   const [displayPlatform, setDisplayPlatform] = useState("both");
+  const [displayOrder, setDisplayOrder] = useState("0");
   const [editingId, setEditingId] = useState(null);
 
   const fetchCategories = useCallback(async () => {
@@ -95,23 +96,27 @@ function Category() {
         const res = await updateCourseCategory(editingId, {
           name: categoryName,
           displayPlatform: displayPlatform,
+          displayOrder: Number(displayOrder) || 0,
         });
         if (res.success) {
           toast.success("Category updated successfully!");
           setEditingId(null);
           setCategoryName("");
           setDisplayPlatform("both");
+          setDisplayOrder("0");
           fetchCategories();
         }
       } else {
         const res = await createCourseCategory({
           name: categoryName,
           displayPlatform: displayPlatform,
+          displayOrder: Number(displayOrder) || 0,
         });
         if (res.success) {
           toast.success("Category added successfully!");
           setCategoryName("");
           setDisplayPlatform("both");
+          setDisplayOrder("0");
           fetchCategories();
         }
       }
@@ -156,12 +161,14 @@ function Category() {
     setEditingId(category._id);
     setCategoryName(category.name || "");
     setDisplayPlatform(category.displayPlatform || "both");
+    setDisplayOrder(String(category.displayOrder ?? 0));
   };
 
   const handleCancelEdit = () => {
     setEditingId(null);
     setCategoryName("");
     setDisplayPlatform("both");
+    setDisplayOrder("0");
   };
 
   const handlePlatformChange = async (id, newPlatform) => {
@@ -356,6 +363,9 @@ function Category() {
                           </div>
                           <span className="text-sm font-bold">
                             {category.name}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                            Index: {category.displayOrder ?? 0}
                           </span>
                         </div>
                       </td>
@@ -590,6 +600,28 @@ function Category() {
                   value={displayPlatform}
                   onChange={(val) => setDisplayPlatform(val)}
                   placeholder="Select Platform"
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-[10px] font-bold uppercase tracking-widest mb-2"
+                  style={{ color: colors.textSecondary }}
+                >
+                  Display Order (Index)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={displayOrder}
+                  onChange={(e) => setDisplayOrder(e.target.value)}
+                  placeholder="e.g. 1 (1 appears first)"
+                  className="w-full px-4 py-3 rounded outline-none border transition-all font-semibold text-sm"
+                  style={{
+                    backgroundColor: colors.background,
+                    color: colors.text,
+                    borderColor: colors.accent + "20",
+                  }}
                 />
               </div>
 

@@ -25,6 +25,7 @@ import Loader from '../../components/Loader';
 const INITIAL_FORM = {
   name: '',
   description: '',
+  displayOrder: '0',
   isActive: true,
 };
 
@@ -82,6 +83,7 @@ function TrainingTypes() {
       const payload = {
         name: form.name.trim(),
         description: form.description.trim(),
+        displayOrder: Number(form.displayOrder) || 0,
         isActive: form.isActive,
       };
       const res = editingId
@@ -110,6 +112,7 @@ function TrainingTypes() {
     setForm({
       name: item.name || '',
       description: item.description || '',
+      displayOrder: String(item.displayOrder ?? 0),
       isActive: item.isActive !== false,
     });
   };
@@ -235,6 +238,21 @@ function TrainingTypes() {
 
           <div>
             <label className="block text-xs font-bold uppercase mb-1.5" style={{ color: ui.subtext }}>
+              Display Order (Index)
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={form.displayOrder}
+              onChange={(e) => setForm({ ...form, displayOrder: e.target.value })}
+              placeholder="Ex: 1 (1 shows first)"
+              className="w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none"
+              style={{ backgroundColor: ui.inputBg, borderColor: ui.border, color: ui.text }}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase mb-1.5" style={{ color: ui.subtext }}>
               Description (Optional)
             </label>
             <textarea
@@ -315,6 +333,16 @@ function TrainingTypes() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-sm" style={{ color: ui.text }}>
                         {item.name}
+                      </span>
+                      <span
+                        className="text-[11px] font-bold px-2 py-0.5 rounded-md border"
+                        style={{
+                          backgroundColor: isDarkMode ? 'rgba(0,75,254,0.16)' : '#EEF4FF',
+                          borderColor: isDarkMode ? 'rgba(0,75,254,0.35)' : '#DBEAFE',
+                          color: isDarkMode ? '#93C5FD' : ui.primary,
+                        }}
+                      >
+                        Index: {item.displayOrder ?? 0}
                       </span>
                       <span
                         className="text-[11px] font-mono px-2 py-0.5 rounded-md border"

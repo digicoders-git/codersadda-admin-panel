@@ -81,6 +81,7 @@ function EditCourse() {
               comment: r.comment || "",
             })),
             duration: course.duration || "",
+            displayOrder: String(course.displayOrder ?? 0),
           });
 
         }
@@ -168,6 +169,7 @@ function EditCourse() {
       payload.append("badge", formData.badge);
       payload.append("displayPlatform", formData.displayPlatform || "both");
       payload.append("duration", formData.duration || "");
+      payload.append("displayOrder", formData.displayOrder || "0");
 
 
       payload.append(
@@ -478,6 +480,24 @@ function EditCourse() {
                       setFormData({ ...formData, duration: e.target.value })
                     }
                     placeholder="Ex: 12 Hours, 4 Weeks"
+                    className="w-full px-4 py-2 rounded-md border outline-none text-sm transition-all"
+                    style={{
+                      backgroundColor: colors.background,
+                      borderColor: colors.accent + "30",
+                      color: colors.text,
+                    }}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label style={labelStyle}>Display Order (Index)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={formData.displayOrder ?? "0"}
+                    onChange={(e) =>
+                      setFormData({ ...formData, displayOrder: e.target.value })
+                    }
+                    placeholder="Ex: 1 (1 shows first)"
                     className="w-full px-4 py-2 rounded-md border outline-none text-sm transition-all"
                     style={{
                       backgroundColor: colors.background,
