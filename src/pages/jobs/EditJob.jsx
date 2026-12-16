@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Save, Building2, Briefcase } from "lucide-react";
+import { ArrowLeft, Save, Building2, Briefcase, Image as ImageIcon, Upload, Trash2 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { getJobById, updateJob as apiUpdateJob } from "../../apis/job";
 import { toast } from "react-toastify";
@@ -13,6 +13,10 @@ function EditJob() {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState(null);
+  const [bannerFile, setBannerFile] = useState(null);
+  const [bannerPreview, setBannerPreview] = useState("");
+  const [removeBanner, setRemoveBanner] = useState(false);
+  const bannerInputRef = useRef(null);
   const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
@@ -22,6 +26,9 @@ function EditJob() {
         const res = await getJobById(id);
         if (res.success && res.data) {
           setFormData(res.data);
+          setBannerPreview(
+            res.data.bannerImage?.url || res.data.bannerImage?.localUrl || ""
+          );
         } else {
           toast.error("Job not found");
           navigate("/dashboard/jobs");
@@ -36,11 +43,40 @@ function EditJob() {
     fetchJob();
   }, [id, navigate]);
 
+  const handleBannerChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Banner image size should be under 5MB");
+      return;
+    }
+    setBannerFile(file);
+    setRemoveBanner(false);
+    const reader = new FileReader();
+    reader.onloadend = () => setBannerPreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setActionLoading(true);
-      const res = await apiUpdateJob(id, formData);
+      const payload = new FormData();
+      const skipKeys = new Set(["_id", "bannerImage", "createdAt", "updatedAt", "__v"]);
+      Object.entries(formData).forEach(([key, value]) => {
+        if (skipKeys.has(key)) return;
+        if (Array.isArray(value)) {
+          payload.append(key, value.join(", "));
+        } else if (value !== undefined && value !== null) {
+          payload.append(key, value);
+        }
+      });
+      if (bannerFile) {
+        payload.append("image", bannerFile);
+      } else if (removeBanner) {
+        payload.append("removeBanner", "true");
+      }
+      const res = await apiUpdateJob(id, payload);
       if (res.success) {
         toast.success("Job details updated successfully");
         navigate("/dashboard/jobs");
@@ -462,6 +498,68 @@ function EditJob() {
                   />
                 </div>
               )}
+
+              <div className="mb-6 space-y-3">
+                <label style={labelStyle}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ImageIcon size={14} /> Job Banner Image
+                  </span>
+                </label>
+                <input
+                  type="file"
+                  ref={bannerInputRef}
+                  onChange={handleBannerChange}
+                  accept="image/*"
+                  className="hidden"
+                />
+                {bannerPreview ? (
+                  <div className="space-y-2.5">
+                    <div className="w-full h-36 rounded-lg border overflow-hidden bg-slate-50">
+                      <img
+                        src={bannerPreview}
+                        alt="Job Banner Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => bannerInputRef.current?.click()}
+                        className="flex-1 py-2 rounded border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                        style={{ color: colors.primary, borderColor: colors.primary + "40" }}
+                      >
+                        <Upload size={14} /> Change
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBannerFile(null);
+                          setBannerPreview("");
+                          setRemoveBanner(true);
+                        }}
+                        className="px-3 py-2 rounded border text-xs font-bold text-red-500 border-red-200 flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 size={14} /> Remove
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => bannerInputRef.current?.click()}
+                    className="w-full py-5 rounded-lg border-2 border-dashed flex flex-col items-center justify-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity"
+                    style={{ borderColor: colors.accent + "30", color: colors.textSecondary }}
+                  >
+                    <Upload size={20} style={{ color: colors.primary }} />
+                    <span className="text-xs font-bold" style={{ color: colors.text }}>
+                      Upload Job Banner
+                    </span>
+                    <span className="text-[11px] opacity-70">
+                      Recommended 16:9 image, max 5MB
+                    </span>
+                  </button>
+                )}
+              </div>
 
               <button
                 type="submit"

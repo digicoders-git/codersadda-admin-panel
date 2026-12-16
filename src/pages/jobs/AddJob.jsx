@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   Briefcase,
   Building2,
   Globe,
+  Image as ImageIcon,
   Mail,
   Phone,
+  Trash2,
+  Upload,
 } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
 import { createJob } from "../../apis/job";
@@ -40,7 +43,23 @@ function AddJob() {
   };
 
   const [formData, setFormData] = useState(initialFormState);
+  const [bannerFile, setBannerFile] = useState(null);
+  const [bannerPreview, setBannerPreview] = useState("");
+  const bannerInputRef = useRef(null);
   const [actionLoading, setActionLoading] = useState(false);
+
+  const handleBannerChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Banner image size should be under 5MB");
+      return;
+    }
+    setBannerFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setBannerPreview(reader.result);
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -50,7 +69,14 @@ function AddJob() {
     }
     try {
       setActionLoading(true);
-      const res = await createJob(formData);
+      const payload = new FormData();
+      Object.entries(formData).forEach(([key, value]) => {
+        payload.append(key, value ?? "");
+      });
+      if (bannerFile) {
+        payload.append("image", bannerFile);
+      }
+      const res = await createJob(payload);
       if (res.success) {
         toast.success("Job opportunity published!");
         navigate("/dashboard/jobs");
@@ -444,6 +470,74 @@ function AddJob() {
                   style={inputStyle}
                 />
               </div>
+            )}
+          </div>
+
+          <div
+            className="p-6 rounded border shadow-sm space-y-4"
+            style={{
+              backgroundColor: colors.sidebar || colors.background,
+              borderColor: colors.accent + "20",
+            }}
+          >
+            <h3
+              className="text-sm font-bold uppercase tracking-wider opacity-60 flex items-center gap-2"
+              style={{ color: colors.text }}
+            >
+              <ImageIcon size={16} /> Job Banner Image
+            </h3>
+            <input
+              type="file"
+              ref={bannerInputRef}
+              onChange={handleBannerChange}
+              accept="image/*"
+              className="hidden"
+            />
+            {bannerPreview ? (
+              <div className="space-y-3">
+                <div className="w-full h-36 rounded-lg border overflow-hidden bg-slate-50">
+                  <img
+                    src={bannerPreview}
+                    alt="Job Banner Preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => bannerInputRef.current?.click()}
+                    className="flex-1 py-2 rounded border text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    style={{ color: colors.primary, borderColor: colors.primary + "40" }}
+                  >
+                    <Upload size={14} /> Change Banner
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBannerFile(null);
+                      setBannerPreview("");
+                    }}
+                    className="px-3 py-2 rounded border text-xs font-bold text-red-500 border-red-200 flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 size={14} /> Remove
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => bannerInputRef.current?.click()}
+                className="w-full py-6 rounded-lg border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                style={{ borderColor: colors.accent + "30", color: colors.textSecondary }}
+              >
+                <Upload size={22} style={{ color: colors.primary }} />
+                <span className="text-xs font-bold" style={{ color: colors.text }}>
+                  Upload Job Banner
+                </span>
+                <span className="text-[11px] opacity-70">
+                  Recommended 16:9 image, max 5MB
+                </span>
+              </button>
             )}
           </div>
 
