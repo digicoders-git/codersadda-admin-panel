@@ -242,3 +242,7 @@ export const AppRoute = [
   { path: "training-types", component: TrainingTypes },
   { path: "faqs", component: Faqs },
 ];
+
+
+
+// hhh
